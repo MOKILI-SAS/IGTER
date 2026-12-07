@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  DANTIC_ADMIN
+  REDACTEUR
+  VALIDATEUR
+  AGENT_RECEPTION
+  AGENT_TRAITANT
+  HIERARCHIE
+}
+
+enum ContentType {
+  PAGE
+  NEWS
+  MISSION
+  DOCUMENT
+  LEADER
+  POOL
+  INSPECTION_OFFICE
+  GALLERY
+  FAQ
+  STAT_METRIC
+  SITE_SETTING
+}
+
+enum ContentStatus {
+  DRAFT
+  SUBMITTED
+  PUBLISHED
+  TRASHED
+}
+
+enum SaisineChannel {
+  ONLINE
+  PAPER
+}
+
+enum DeclarantType {
+  PHYSIQUE
+  MORALE
+  ANONYME
+}
+
+enum FactType {
+  PLAINTE
+  DENONCIATION
+  RECLAMATION
+}
+
+enum SaisineStatus {
+  RECUE
+  EN_COURS_EXAMEN
+  COMPLEMENT_DEMANDE
+  ORIENTEE
+  CLOTUREE
+  ARCHIVEE
+}
+
+enum SaisineQualification {
+  EN_ATTENTE
+  RECEVABLE
+  INCOMPLETE
+  HORS_COMPETENCE
+}
+
+enum AttributionLevel {
+  ADMINISTRATION_CENTRALE
+  POOL_ZONAL
+  INSPECTION_PROVINCIALE
+}
+
+enum PriorityLevel {
+  BASSE
+  MOYENNE
+  HAUTE
+  URGENTE
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id                  Int       @id @default(autoincrement())
+  email               String    @unique @db.VarChar(190)
+  fullName            String    @db.VarChar(160)
+  passwordHash        String    @db.VarChar(255)
+  role                UserRole
+  assignedLevel       AttributionLevel?
+  assignedProvince    String?   @db.VarChar(100)
+  assignedPool        String?   @db.VarChar(100)
+  isSuspended         Boolean   @default(false)
+  twoFactorEnabled    Boolean   @default(false)
+  twoFactorSecret     String?   @db.VarChar(255)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastActivityAt      DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  authoredContents    ContentItem[]    @relation("ContentAuthor")
+  validatedContents   ContentItem[]    @relation("ContentValidator")
+  assignedSaisines    Saisine[]        @relation("SaisineAssignee")
+  saisineHistories    SaisineHistory[]
+  auditLogs           AuditLog[]
+}
+
+model Province {
+  id        Int    @id @default(autoincrement())
+  name      String @unique @db.VarChar(100)
+  chefLieu  String @db.VarChar(100)
+  poolCode  String? @db.VarChar(50)
+}
+
+model SaisineTheme {
+  id       Int     @id @default(autoincrement())
+  label    String  @unique @db.VarChar(220)
+  isActive Boolean @default(true)
+}
+
+model ContentItem {
+  id          Int           @id @default(autoincrement())
+  slug        String        @unique @db.VarChar(190)
+  type        ContentType
+  title       String        @db.VarChar(255)
+  summary     String?       @db.Text
+  body        String?       @db.LongText
+  metadata    Json?
+  status      ContentStatus @default(DRAFT)
+  previousStatus ContentStatus?
+  authorId    Int
+  validatorId Int?
+  publishedAt DateTime?
+  trashedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  author      User          @relation("ContentAuthor", fields: [authorId], references: [id])
+  validator   User?         @relation("ContentValidator", fields: [validatorId], references: [id])
+
+  @@index([type, status])
+}
+
+model Saisine {
+  id                  Int                  @id @default(autoincrement())
+  dossierNumber       String               @unique @db.VarChar(40)
+  secretCodeHash      String               @db.VarChar(255)
+  channel             SaisineChannel       @default(ONLINE)
+  declarantType       DeclarantType
+  fullName            String?              @db.VarChar(160)
+  organizationName    String?              @db.VarChar(190)
+  representativeName  String?              @db.VarChar(160)
+  address             String?              @db.VarChar(300)
+  phone               String?              @db.VarChar(60)
+  email               String?              @db.VarChar(190)
+  factType            FactType
+  theme               String               @db.VarChar(220)
+  targetEntity        String               @db.VarChar(220)
+  province            String               @db.VarChar(100)
+  territory           String?              @db.VarChar(120)
+  period              String?              @db.VarChar(120)
+  description         String               @db.LongText
+  status              SaisineStatus        @default(RECUE)
+  qualification       SaisineQualification @default(EN_ATTENTE)
+  attributionLevel    AttributionLevel?
+  attributionTarget   String?              @db.VarChar(150)
+  attributionValidated Boolean             @default(false)
+  priority            PriorityLevel        @default(MOYENNE)
+  assignedToId        Int?
+  attributedAt        DateTime?
+  trackFailedAttempts Int                  @default(0)
+  trackLockedUntil    DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  assignedTo          User?                @relation("SaisineAssignee", fields: [assignedToId], references: [id])
+  attachments         SaisineAttachment[]
+  complements         SaisineComplement[]
+  history             SaisineHistory[]
+
+  @@index([status, province])
+  @@index([createdAt])
+}
+
+model SaisineAttachment {
+  id            Int      @id @default(autoincrement())
+  saisineId     Int
+  complementId  Int?
+  originalName  String   @db.VarChar(255)
+  storedName    String   @unique @db.VarChar(255)
+  mimeType      String   @db.VarChar(100)
+  sizeBytes     Int
+  createdAt     DateTime @default(now())
+
+  saisine       Saisine            @relation(fields: [saisineId], references: [id], onDelete: Restrict)
+  complement    SaisineComplement? @relation(fields: [complementId], references: [id], onDelete: Restrict)
+}
+
+model SaisineComplement {
+  id          Int                 @id @default(autoincrement())
+  saisineId   Int
+  message     String              @db.Text
+  createdAt   DateTime            @default(now())
+
+  saisine     Saisine             @relation(fields: [saisineId], references: [id], onDelete: Restrict)
+  attachments SaisineAttachment[]
+}
+
+model SaisineHistory {
+  id          Int            @id @default(autoincrement())
+  saisineId   Int
+  actorId     Int?
+  action      String         @db.VarChar(120)
+  statusAfter SaisineStatus
+  publicNote  String?        @db.Text
+  internalNote String?       @db.Text
+  createdAt   DateTime       @default(now())
+
+  saisine     Saisine        @relation(fields: [saisineId], references: [id], onDelete: Restrict)
+  actor       User?          @relation(fields: [actorId], references: [id])
+
+  @@index([saisineId, createdAt])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  actorEmail String?  @db.VarChar(190)
+  action     String   @db.VarChar(120)
+  entityType String   @db.VarChar(80)
+  entityId   String?  @db.VarChar(80)
+  ipAddress  String?  @db.VarChar(64)
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  actor      User?    @relation(fields: [actorId], references: [id])
+
+  @@index([action, createdAt])
+}
+
+model NewsletterSubscriber {
+  id               Int       @id @default(autoincrement())
+  email            String    @unique @db.VarChar(190)
+  confirmed        Boolean   @default(false)
+  confirmToken     String?   @db.VarChar(120)
+  unsubscribeToken String    @unique @db.VarChar(120)
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+}
+
+model EmailQueue {
+  id          Int         @id @default(autoincrement())
+  toEmail     String      @db.VarChar(190)
+  subject     String      @db.VarChar(255)
+  bodyText    String      @db.LongText
+  status      EmailStatus @default(PENDING)
+  attempts    Int         @default(0)
+  lastError   String?     @db.Text
+  sentAt      DateTime?
+  createdAt   DateTime    @default(now())
+
+  @@index([status, createdAt])
+}

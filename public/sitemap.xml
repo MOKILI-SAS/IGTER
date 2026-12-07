@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://igter.gouv.cd/</loc><priority>1.0</priority></url>
+  <url><loc>https://igter.gouv.cd/a-propos</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/missions</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/services</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/programmes</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/inspections</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/actualites</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/publications</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/comment-saisir</loc><priority>0.9</priority></url>
+  <url><loc>https://igter.gouv.cd/saisir-igter</loc><priority>0.9</priority></url>
+  <url><loc>https://igter.gouv.cd/suivre-dossier</loc><priority>0.9</priority></url>
+  <url><loc>https://igter.gouv.cd/faq</loc><priority>0.7</priority></url>
+  <url><loc>https://igter.gouv.cd/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://igter.gouv.cd/mentions-legales</loc><priority>0.5</priority></url>
+  <url><loc>https://igter.gouv.cd/confidentialite</loc><priority>0.5</priority></url>
+</urlset>

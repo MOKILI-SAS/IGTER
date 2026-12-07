@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --igter-blue: #0b76e5;
+    --igter-dark-blue: #001838;
+    --igter-navy: #002250;
+    --igter-gold: #f5e025;
+    --igter-red: #ec1e0a;
+    --igter-green: #009A3D;
+    scroll-behavior: smooth;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: 'Open Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', 'Open Sans', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-white text-slate-800 antialiased;
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #0b76e5;
+    outline-offset: 2px;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 34, 80, 0.65);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: #002250;
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 0 0 0.5rem 0;
+  }
+
+  .skip-link:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+  }
+
+  .btn-igter-primary {
+    @apply bg-igter-blue text-white font-semibold px-6 py-3 rounded-lg hover:bg-igter-navy transition-all duration-200 shadow-card hover:shadow-card-hover min-h-[44px];
+  }
+
+  .btn-igter-gold {
+    @apply bg-igter-gold text-igter-navy font-bold px-6 py-3 rounded-lg hover:bg-igter-dark-gold transition-all duration-200 shadow-gold min-h-[44px];
+  }
+
+  .btn-igter-outline {
+    @apply border-2 border-igter-navy text-igter-navy font-semibold px-6 py-3 rounded-lg hover:bg-igter-navy hover:text-white transition-all duration-200 min-h-[44px];
+  }
+
+  .card-igter {
+    @apply bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 border border-slate-200/80 hover:border-igter-blue/30;
+  }
+
+  .section-title {
+    @apply font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-igter-navy leading-tight;
+  }
+
+  .section-subtitle {
+    @apply text-base md:text-lg text-slate-600 mt-3 leading-relaxed;
+  }
+
+  .badge-igter {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+
+  .nav-link {
+    @apply text-slate-700 hover:text-igter-blue font-medium transition-colors duration-200 relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 w-0 h-0.5 bg-igter-gold transition-all duration-300;
+  }
+
+  .nav-link:hover::after {
+    @apply w-full;
+  }
+
+  .hero-gradient {
+    background: linear-gradient(135deg, #001838 0%, #002250 45%, #074fa0 80%, #0b76e5 100%);
+  }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, #f5e025, #e2cb0b);
+  }
+
+  .african-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23f5e025' fill-opacity='0.06' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .glass-card {
+    @apply bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl;
+  }
+
+  .text-gradient-blue {
+    background: linear-gradient(135deg, #002250, #0b76e5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .animation-delay-100 { animation-delay: 100ms; }
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-300 { animation-delay: 300ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-500 { animation-delay: 500ms; }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #002250;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0b76e5;
+}

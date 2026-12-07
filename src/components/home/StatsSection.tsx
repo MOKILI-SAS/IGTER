@@ -27,8 +27,6 @@ const StatsSection: React.FC = () => {
   return (
     <>
       <section className="py-16 bg-igter-navy relative overflow-hidden" ref={ref} aria-labelledby="stats-heading">
-        <div className="absolute inset-0 african-pattern opacity-50 pointer-events-none" />
-
         <div className="container mx-auto px-4 relative">
           <div className="text-center mb-10">
             <h2 id="stats-heading" className="font-heading text-2xl sm:text-3xl font-bold text-white mb-2">
